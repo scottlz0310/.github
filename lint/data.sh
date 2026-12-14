@@ -1,11 +1,11 @@
 #!/bin/sh
 # Git で追跡している JSON / YAML の構文と lint を検査する（整形は見ない。--staged は index の内容）。
 # 違反は終了コード 1。
-# ツールを差し替える場合はこのファイルだけを変更する。
+# ツールを差し替える場合は、このファイルと biome-image.sh を変更する。
 set -eu
 
-LINTER_IMAGE="ghcr.io/biomejs/biome:2.6.10@sha256:c80979f52821ead44985db66b9d5ccdabf6336e6cff29193aad1d72f63fb1872"
-
+# shellcheck source=lint/biome-image.sh
+. "$(dirname "$0")/biome-image.sh"
 # shellcheck source=lint/common.sh
 . "$(dirname "$0")/common.sh"
 

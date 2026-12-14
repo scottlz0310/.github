@@ -10,3 +10,6 @@ pre-commit:
     workflow-lint:
       glob: "{.github/workflows/*.{yml,yaml},.github/actionlint.{yml,yaml},*action.{yml,yaml}}"
       run: sh lint/workflow.sh --staged
+    format-lint:
+      glob: "*.{json,jsonc,md,yml,yaml}"
+      run: sh lint/format.sh --staged

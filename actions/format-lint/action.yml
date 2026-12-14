@@ -1,0 +1,8 @@
+name: Format Lint
+description: checkout 済みリポジトリの Markdown / JSON / YAML の整形を検査する
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: sh "$GITHUB_ACTION_PATH/../../lint/format.sh"

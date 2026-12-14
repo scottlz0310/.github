@@ -26,7 +26,8 @@ lint_root=.
 if [ "${1:-}" = "--staged" ]; then
   lint_root="$(host_path "$canary_root")/staged"
   mkdir -p "$lint_root/.git"
-  git checkout-index --all --prefix="$lint_root/"
+  # 利用側の改行変換の設定に左右されないようにする。
+  git -c core.autocrlf=false -c core.eol=lf checkout-index --all --prefix="$lint_root/"
 fi
 
 # 何も検出しないまま成功する状態を防ぐため、検査の前に毎回確認する。
@@ -38,7 +39,8 @@ expect_exit() {
   root="$canary_root/$name"
   mkdir -p "$root/.git" "$(dirname "$root/$file")"
   cat >"$root/$file"
-  chmod -R a+rX "$canary_root"
+  # chmod -R は、Git Bash ではシンボリックリンクで失敗する。
+  find "$canary_root" ! -type l -exec chmod a+rX {} +
   status=0
   output=$(lint_path "$root" "$file" 2>&1) || status=$?
   if [ "$status" -ne "$expected" ]; then

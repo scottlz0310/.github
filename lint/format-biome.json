@@ -1,0 +1,6 @@
+{
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineEnding": "lf" },
+  "markdown": { "formatter": { "enabled": true, "formatEmbeds": false } },
+  "linter": { "enabled": false },
+  "assist": { "enabled": false }
+}

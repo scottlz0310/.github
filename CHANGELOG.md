@@ -5,6 +5,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Markdown / JSON / YAML の整形を検査する `format-lint` を追加しました（`lefthook/format-lint.yml` と `actions/format-lint`）。有効にしたリポジトリだけが対象です。`lefthook run format-fix` で整形できます。
+
+### Fixed
+
+- 追跡中のシンボリックリンクがあるリポジトリで、Git Bash の commit 時の検査が何も表示せずに失敗する不具合を直しました。
+
 ## [2.0.0] - 2026-12-14
 
 ### Added

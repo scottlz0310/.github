@@ -25,7 +25,7 @@ expect() {
 
 reset_repo() {
   git rm -rqf --cached --ignore-unmatch . >/dev/null
-  rm -rf .github data.json
+  find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
   mkdir -p .github/workflows
 }
 
@@ -61,5 +61,72 @@ expect 1 workflow-lint "未追跡の呼び出し先は、存在しないもの�
 
 git add .github/workflows/callee.yml
 expect 0 workflow-lint "呼び出し先を staged にすれば通る"
+
+reset_repo
+link=$(printf 'target.json' | git hash-object -w --stdin)
+git update-index --add --cacheinfo "120000,$link,alias.json"
+echo '{ "a": 1 }' >target.json
+git add target.json
+expect 0 data-lint "追跡中のシンボリックリンクがあっても、検査は失敗しない"
+
+# assert_file <file> <期待する内容> <説明>
+assert_file() {
+  if [ "$(cat "$1")" = "$2" ]; then
+    echo "OK: $3"
+  else
+    echo "NG: $3" >&2
+    cat "$1" >&2
+    failed=1
+  fi
+}
+
+reset_repo
+expect 0 format-lint "整形の対象が staged に無ければ終了する"
+
+printf '{"a":1}\n' >data.json
+git add data.json
+printf '{ "a": 1 }\n' >data.json
+expect 1 format-lint "staged の未整形の JSON は、作業ツリーを直しても拒否する"
+
+git add data.json
+printf '{"a":1}\n' >data.json
+expect 0 format-lint "作業ツリーだけの未整形は、commit を止めない"
+
+reset_repo
+git config core.autocrlf true
+printf '# title\n\ntext\n' >doc.md
+git add doc.md 2>/dev/null
+expect 0 format-lint "core.autocrlf=true でも、整形済みのファイルは通る"
+git config core.autocrlf false
+
+reset_repo
+printf '{"a":1}\n' >generated.json
+link=$(printf 'generated.json' | git hash-object -w --stdin)
+git update-index --add --cacheinfo "120000,$link,link.md"
+git add generated.json
+expect 1 format-lint "対象外の指定が無ければ、生成ファイルも検査する"
+
+printf 'generated.json linguist-generated\n' >.gitattributes
+git add .gitattributes
+expect 0 format-lint "linguist-generated のファイルとシンボリックリンクは検査しない"
+
+printf '*   item\n' >doc.md
+git add doc.md
+expect 1 format-lint "未整形の Markdown を拒否する"
+
+printf '{"b":2}\n' >other.json
+git add other.json
+
+status=0
+output=$(sh "$source_root/.lefthook/format-fix/format-fix.sh" 2>&1) || status=$?
+if [ "$status" -ne 0 ]; then
+  printf '%s\n' "$output" >&2
+  echo "NG: format-fix が終了コード $status で終了しました" >&2
+  failed=1
+fi
+assert_file other.json '{ "b": 2 }' "format-fix は追跡ファイルを整形する"
+assert_file generated.json '{"a":1}' "format-fix は対象外のファイルを書き換えない"
+git add doc.md other.json
+expect 0 format-lint "format-fix のあとは commit できる"
 
 exit "$failed"
