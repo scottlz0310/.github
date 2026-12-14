@@ -1,5 +1,5 @@
 #!/bin/sh
-# カレントディレクトリの .github/workflows を検査する。違反は終了コード 1。
+# .github/workflows を検査する（--staged は index の内容）。違反は終了コード 1。
 # ツールを差し替える場合はこのファイルだけを変更する。
 set -eu
 
@@ -14,7 +14,8 @@ lint_path() {
 }
 
 # actionlint はワークフローが無いと失敗するため、先に終了する。
-if ! ls .github/workflows/*.yml >/dev/null 2>&1 && ! ls .github/workflows/*.yaml >/dev/null 2>&1; then
+if ! ls "$lint_root"/.github/workflows/*.yml >/dev/null 2>&1 &&
+  ! ls "$lint_root"/.github/workflows/*.yaml >/dev/null 2>&1; then
   echo "検査対象のワークフローがありません。"
   exit 0
 fi
@@ -47,4 +48,4 @@ jobs:
       - run: echo ok
 EOF
 
-lint_path .
+lint_path "$lint_root"

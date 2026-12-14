@@ -9,6 +9,8 @@ GitHub Actions のワークフローと JSON / YAML の検査を、commit 時と
 
 TS / Node.js のプロジェクトは JSON / YAML を自分の Biome で検査するため、`data-lint` は使いません。
 
+commit 時は index の内容（commit される内容）を、CI は checkout した内容を検査します。hook の動作は `sh lint/test.sh` で確認します。
+
 ## 前提
 
 - Docker が起動していること。停止中は、対象ファイルを含む commit が失敗します。

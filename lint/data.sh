@@ -1,5 +1,6 @@
 #!/bin/sh
-# Git で追跡している JSON / YAML の構文と lint を検査する（整形は見ない）。違反は終了コード 1。
+# Git で追跡している JSON / YAML の構文と lint を検査する（整形は見ない。--staged は index の内容）。
+# 違反は終了コード 1。
 # ツールを差し替える場合はこのファイルだけを変更する。
 set -eu
 
@@ -40,14 +41,14 @@ result=0
 set --
 while IFS= read -r file; do
   # 追跡中でも作業ツリーから削除されたファイルは対象外にする。
-  [ -f "$file" ] || continue
+  [ -f "$lint_root/$file" ] || continue
   set -- "$@" "$file"
   if [ "$#" -ge 100 ]; then
-    lint_path . "$@" || result=$?
+    lint_path "$lint_root" "$@" || result=$?
     set --
   fi
 done <"$list"
 if [ "$#" -gt 0 ]; then
-  lint_path . "$@" || result=$?
+  lint_path "$lint_root" "$@" || result=$?
 fi
 exit "$result"

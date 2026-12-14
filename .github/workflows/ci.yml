@@ -42,6 +42,9 @@ jobs:
 
       - uses: ./actions/workflow-lint
 
+      - name: Test commit hooks
+        run: sh lint/test.sh
+
   data-lint:
     name: Data Lint
     runs-on: ubuntu-latest
