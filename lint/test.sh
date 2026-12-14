@@ -17,14 +17,16 @@ failed=0
 # 環境変数（GIT_INDEX_FILE など）を実際の commit とそろえるため、git commit の hook として実行する。
 # 履歴を増やさないように、hook は常に commit を中止する。
 expect() {
-  {
-    printf '#!/bin/sh\n'
-    printf 'sh "%s/.lefthook/pre-commit/%s.sh" >.git/hook.log 2>&1\n' "$source_root" "$2"
-    printf 'echo $? >.git/hook.status\nexit 1\n'
-  } >.git/hooks/pre-commit
+  # スクリプトの path は環境変数で渡し、hook の本文には埋め込まない（path 中の $ が展開されるため）。
+  cat >.git/hooks/pre-commit <<'EOF'
+#!/bin/sh
+sh "$HOOK_SCRIPT" >.git/hook.log 2>&1
+echo $? >.git/hook.status
+exit 1
+EOF
   chmod +x .git/hooks/pre-commit
   rm -f .git/hook.status .git/hook.log
-  git commit -q --allow-empty -m test >/dev/null 2>&1 || true
+  HOOK_SCRIPT="$source_root/.lefthook/pre-commit/$2.sh" git commit -q --allow-empty -m test >/dev/null 2>&1 || true
   status=$(cat .git/hook.status)
   if [ "$status" -ne "$1" ]; then
     cat .git/hook.log >&2
