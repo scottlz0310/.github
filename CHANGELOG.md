@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-14
+
 ### Added
 
 - ワークフローと JSON / YAML の検査を、commit 時（lefthook の `remotes`）と CI（composite action）で同じ実装から実行できるようにしました。commit 時は index の内容を検査します。使い方は `lint/README.md` を参照してください。
@@ -21,5 +23,6 @@
 
 - GitHub Actions のワークフローを検査する reusable workflow（`reusable-workflow-lint.yml`）を追加しました。
 
-[Unreleased]: https://github.com/scottlz0310/.github/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/scottlz0310/.github/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/scottlz0310/.github/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/scottlz0310/.github/releases/tag/v1.0.0
