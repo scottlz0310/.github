@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-14
+
 ### Added
 
 - Markdown / JSON / YAML の整形を検査する `format-lint` を追加しました（`lefthook/format-lint.yml` と `actions/format-lint`）。有効にしたリポジトリだけが対象です。`lefthook run format-fix` で整形できます。
@@ -33,6 +35,7 @@
 
 - GitHub Actions のワークフローを検査する reusable workflow（`reusable-workflow-lint.yml`）を追加しました。
 
-[Unreleased]: https://github.com/scottlz0310/.github/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/scottlz0310/.github/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/scottlz0310/.github/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/scottlz0310/.github/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/scottlz0310/.github/releases/tag/v1.0.0
