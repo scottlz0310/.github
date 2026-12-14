@@ -8,14 +8,28 @@ trap 'rm -rf "$repo"' EXIT
 cd "$repo"
 git init -q
 git config core.autocrlf false
+git config core.hooksPath .git/hooks
+git config user.name test
+git config user.email test@example.com
 
 failed=0
 # expect <期待する終了コード> <hook> <説明>
+# 環境変数（GIT_INDEX_FILE など）を実際の commit とそろえるため、git commit の hook として実行する。
+# 履歴を増やさないように、hook は常に commit を中止する。
 expect() {
-  status=0
-  output=$(sh "$source_root/.lefthook/pre-commit/$2.sh" 2>&1) || status=$?
+  # スクリプトの path は環境変数で渡し、hook の本文には埋め込まない（path 中の $ が展開されるため）。
+  cat >.git/hooks/pre-commit <<'EOF'
+#!/bin/sh
+sh "$HOOK_SCRIPT" >.git/hook.log 2>&1
+echo $? >.git/hook.status
+exit 1
+EOF
+  chmod +x .git/hooks/pre-commit
+  rm -f .git/hook.status .git/hook.log
+  HOOK_SCRIPT="$source_root/.lefthook/pre-commit/$2.sh" git commit -q --allow-empty -m test >/dev/null 2>&1 || true
+  status=$(cat .git/hook.status)
   if [ "$status" -ne "$1" ]; then
-    printf '%s\n' "$output" >&2
+    cat .git/hook.log >&2
     echo "NG: $3（終了コード $status、期待値 $1）" >&2
     failed=1
   else

@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- v2.1.0 の不具合を直しました。通常の `git commit` で、commit 時の検査（`workflow-lint` / `data-lint` / `format-lint`）が何も検査せずに成功していました。CI の検査は影響を受けません。v2.1.0 は使わないでください。
+
 ## [2.1.0] - 2026-12-14
 
 ### Added
