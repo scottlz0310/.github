@@ -1,0 +1,25 @@
+# Changelog
+
+このファイルは、このリポジトリを参照する利用側に影響する変更を記録します。
+形式は [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)、版は [Semantic Versioning](https://semver.org/spec/v2.0.0.html) に従います。
+
+## [Unreleased]
+
+### Added
+
+- ワークフローと JSON / YAML の検査を、commit 時（lefthook の `remotes`）と CI（composite action）で同じ実装から実行できるようにしました。commit 時は index の内容を検査します。使い方は `lint/README.md` を参照してください。
+- `actions/data-lint` を追加しました。JSON / YAML の構文と lint を検査します（整形と Markdown は対象外です）。
+- `release-automate` によるリリース手順を追加しました。
+
+### Removed
+
+- **破壊的変更**: `.github/workflows/reusable-workflow-lint.yml` を削除しました。reusable workflow を呼ぶ job を、`actions/checkout` と `scottlz0310/.github/actions/workflow-lint` を実行する job に置き換えてください。
+
+## [1.0.0] - 2026-12-14
+
+### Added
+
+- GitHub Actions のワークフローを検査する reusable workflow（`reusable-workflow-lint.yml`）を追加しました。
+
+[Unreleased]: https://github.com/scottlz0310/.github/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/scottlz0310/.github/releases/tag/v1.0.0
