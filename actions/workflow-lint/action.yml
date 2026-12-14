@@ -1,0 +1,8 @@
+name: Workflow Lint
+description: checkout 済みリポジトリの GitHub Actions ワークフローを検査する
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: sh "$GITHUB_ACTION_PATH/../../lint/workflow.sh"

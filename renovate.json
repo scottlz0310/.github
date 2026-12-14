@@ -10,10 +10,10 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "reusable workflow lint が使う linter イメージを追跡する",
-      "managerFilePatterns": ["/^\\.github/workflows/reusable-workflow-lint\\.yml$/"],
+      "description": "共有 lint スクリプトが使う linter イメージを追跡する",
+      "managerFilePatterns": ["/^lint/(workflow|data)\\.sh$/"],
       "matchStrings": [
-        "LINTER_IMAGE: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+        "LINTER_IMAGE=\"(?<depName>[^:\"\\s]+):(?<currentValue>[^@\"\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
       ],
       "datasourceTemplate": "docker"
     }
