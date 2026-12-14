@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-14
+
 ### Fixed
 
 - v2.1.0 の不具合を直しました。通常の `git commit` で、commit 時の検査（`workflow-lint` / `data-lint` / `format-lint`）が何も検査せずに成功していました。CI の検査は影響を受けません。v2.1.0 は使わないでください。
@@ -39,7 +41,8 @@
 
 - GitHub Actions のワークフローを検査する reusable workflow（`reusable-workflow-lint.yml`）を追加しました。
 
-[Unreleased]: https://github.com/scottlz0310/.github/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/scottlz0310/.github/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/scottlz0310/.github/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/scottlz0310/.github/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/scottlz0310/.github/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/scottlz0310/.github/releases/tag/v1.0.0
