@@ -1,0 +1,12 @@
+pre-commit:
+  jobs:
+    - name: format-lint
+      script: format-lint.sh
+      runner: sh
+
+# `lefthook run format-fix` で、追跡ファイルを整形する。
+format-fix:
+  jobs:
+    - name: format-fix
+      script: format-fix.sh
+      runner: sh
