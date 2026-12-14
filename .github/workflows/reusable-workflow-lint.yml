@@ -1,0 +1,88 @@
+name: Reusable Workflow Lint
+
+# 呼び出し側は lint ツール名を持たない。実装を差し替える場合はこのファイルだけを変更する。
+#
+# 契約:
+#   - 呼び出し元リポジトリの .github/workflows を検査する。
+#   - 違反があれば終了コード 1、なければ 0 で終了する。
+# 差し替え先は「Verify linter contract」を通ることを条件とする。
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  LINTER_IMAGE: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+jobs:
+  lint:
+    name: Lint Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # 何も検出しないまま成功する状態を防ぐため、検査の前に毎回確認する。
+      - name: Verify linter contract
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # 式の開始記号を直接書くと、この workflow の式として評価される。
+          dollar='$'
+
+          expect_exit() {
+            local expected="$1" name="$2" root status=0
+            root="$(mktemp -d)"
+            chmod 755 "$root"
+            mkdir -p "$root/.git" "$root/.github/workflows"
+            cat > "$root/.github/workflows/canary.yml"
+            docker run --rm --network none -v "$root:/repo:ro" -w /repo "$LINTER_IMAGE" || status=$?
+            if [ "$status" -ne "$expected" ]; then
+              echo "::error::canary '${name}' exited with ${status}, expected ${expected}"
+              exit 1
+            fi
+          }
+
+          echo '::group::valid workflow is accepted'
+          expect_exit 0 valid <<EOF
+          on: push
+          jobs:
+            build:
+              runs-on: ubuntu-latest
+              steps:
+                - run: echo "${dollar}{{ github.sha }}"
+          EOF
+          echo '::endgroup::'
+
+          # 以下の違反出力は想定どおり。annotation にしないようコマンド解釈を止める。
+          token="canary-$(date +%s%N)"
+          echo "::stop-commands::${token}"
+
+          expect_exit 1 undefined-context <<EOF
+          on: push
+          jobs:
+            build:
+              runs-on: ubuntu-latest
+              steps:
+                - run: echo "${dollar}{{ nosuchcontext.value }}"
+          EOF
+
+          expect_exit 1 unknown-needs <<EOF
+          on: push
+          jobs:
+            build:
+              needs: nosuchjob
+              runs-on: ubuntu-latest
+              steps:
+                - run: echo ok
+          EOF
+
+          echo "::${token}::"
+
+      - name: Lint workflows
+        shell: bash
+        run: docker run --rm --network none -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo "$LINTER_IMAGE" -color

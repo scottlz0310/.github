@@ -30,3 +30,7 @@ jobs:
 
       - name: Check formatting and linting
         run: bun run check
+
+  workflow-lint:
+    name: Workflow Lint
+    uses: ./.github/workflows/reusable-workflow-lint.yml

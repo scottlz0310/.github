@@ -6,5 +6,16 @@
     "github>scottlz0310/renovate-config//presets/package-managers/bun",
     "github>scottlz0310/renovate-config//presets/tools/biome",
     "github>scottlz0310/renovate-config//presets/tools/lefthook"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "reusable workflow lint が使う linter イメージを追跡する",
+      "managerFilePatterns": ["/^\\.github/workflows/reusable-workflow-lint\\.yml$/"],
+      "matchStrings": [
+        "LINTER_IMAGE: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
   ]
 }
