@@ -11,7 +11,7 @@
     {
       "customType": "regex",
       "description": "共有 lint スクリプトが使う linter イメージを追跡する",
-      "managerFilePatterns": ["/^lint/(workflow|biome-image)\\.sh$/"],
+      "managerFilePatterns": ["/^lint/(workflow|biome)\\.sh$/"],
       "matchStrings": [
         "LINTER_IMAGE=\"(?<depName>[^:\"\\s]+):(?<currentValue>[^@\"\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
       ],

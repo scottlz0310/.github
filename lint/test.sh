@@ -69,6 +69,25 @@ echo '{ "a": 1 }' >target.json
 git add target.json
 expect 0 data-lint "追跡中のシンボリックリンクがあっても、検査は失敗しない"
 
+# Biome の既定の上限（1 MiB）を超える大きさにする。large_json <内容>
+large_json() {
+  printf '%s' "$1"
+  head -c 1100000 /dev/zero | tr '\0' ' '
+  echo
+}
+
+reset_repo
+large_json '{ "a": 1,, }' >data.json
+git add data.json
+expect 1 data-lint "1 MiB を超える壊れた JSON を拒否する"
+
+reset_repo
+printf '* text=auto eol=lf\n' >.gitattributes
+printf '# title\n\ntext\n' >doc.md
+git add .gitattributes doc.md
+printf '* text=auto eol=crlf\n' >.gitattributes
+expect 0 format-lint "ステージしていない .gitattributes の変更に左右されない"
+
 # assert_file <file> <期待する内容> <説明>
 assert_file() {
   if [ "$(cat "$1")" = "$2" ]; then
@@ -128,5 +147,12 @@ assert_file other.json '{ "b": 2 }' "format-fix は追跡ファイルを整形�
 assert_file generated.json '{"a":1}' "format-fix は対象外のファイルを書き換えない"
 git add doc.md other.json
 expect 0 format-lint "format-fix のあとは commit できる"
+
+reset_repo
+large_json '{"a":1}' >data.json
+git add data.json
+expect 1 format-lint "1 MiB を超える未整形の JSON を拒否する"
+sh "$source_root/.lefthook/format-fix/format-fix.sh" >/dev/null 2>&1 || failed=1
+assert_file data.json '{ "a": 1 }' "format-fix は 1 MiB を超えるファイルも整形する"
 
 exit "$failed"

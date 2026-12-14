@@ -47,6 +47,7 @@ lefthook は remote の取得に失敗しても commit を続行します。CI �
 任意の検査です。使う場合は、`configs` に `lefthook/format-lint.yml` を、CI に `actions/format-lint` を追加します。
 
 - 整形の設定は `lint/format-biome.json` で、利用側の `biome.json` は読みません。コードブロックの中は整形しません。
+- 1 MiB を超えるファイルも対象です（上限は GitHub のファイル上限と同じ 100 MiB）。大きい生成ファイルは、下記の `linguist-generated` で対象外にします。
 - 見るのは整形だけです。Markdown の見出しの段飛びやリンク切れは指摘しません。
 - 改行は LF を前提にします。`.gitattributes` に `* text=auto eol=lf` を指定してください。
 - 生成ファイルなどを対象外にするには、`.gitattributes` に `<path> linguist-generated` を指定します。`.gitattributes` の変更も commit 時の検査の対象です。

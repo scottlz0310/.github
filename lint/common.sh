@@ -26,8 +26,9 @@ lint_root=.
 if [ "${1:-}" = "--staged" ]; then
   lint_root="$(host_path "$canary_root")/staged"
   mkdir -p "$lint_root/.git"
-  # 利用側の改行変換の設定に左右されないようにする。
-  git -c core.autocrlf=false -c core.eol=lf checkout-index --all --prefix="$lint_root/"
+  # 利用側の改行変換の設定と、ステージしていない .gitattributes に左右されないようにする。
+  # work tree を展開先にすると、git は展開先（なければ index）の .gitattributes を読む。
+  git -c core.autocrlf=false -c core.eol=lf --work-tree="$lint_root" checkout-index --all
 fi
 
 # 何も検出しないまま成功する状態を防ぐため、検査の前に毎回確認する。

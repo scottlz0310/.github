@@ -2,11 +2,11 @@
 # Git で追跡している Markdown / JSON / YAML の整形を検査する。--staged は index の内容、--write は整形して書き換える。
 # 違反は終了コード 1。設定は format-biome.json で、利用側の biome.json は読まない。
 # .gitattributes で linguist-generated を付けたファイルとシンボリックリンクは対象外。改行は LF を前提にする。
-# ツールを差し替える場合は、このファイル、format-biome.json、biome-image.sh を変更する。
+# ツールを差し替える場合は、このファイル、format-biome.json、biome.sh を変更する。
 set -eu
 
-# shellcheck source=lint/biome-image.sh
-. "$(dirname "$0")/biome-image.sh"
+# shellcheck source=lint/biome.sh
+. "$(dirname "$0")/biome.sh"
 # shellcheck source=lint/common.sh
 . "$(dirname "$0")/common.sh"
 
@@ -20,7 +20,8 @@ run_format() {
   shift 2
   docker run --rm --network none ${run_user:+--user "$run_user"} \
     -v "$(host_path "$repo_dir"):/repo:$access" -v "$config:/config/biome.json:ro" -w /repo \
-    "$LINTER_IMAGE" format --config-path=/config --no-errors-on-unmatched --files-ignore-unknown=true "$@"
+    "$LINTER_IMAGE" format --config-path=/config --no-errors-on-unmatched --files-ignore-unknown=true \
+    --files-max-size="$BIOME_FILES_MAX_SIZE" "$@"
 }
 
 lint_path() {
