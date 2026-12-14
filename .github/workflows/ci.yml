@@ -33,4 +33,25 @@ jobs:
 
   workflow-lint:
     name: Workflow Lint
-    uses: ./.github/workflows/reusable-workflow-lint.yml
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/workflow-lint
+
+      - name: Test commit hooks
+        run: sh lint/test.sh
+
+  data-lint:
+    name: Data Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/data-lint

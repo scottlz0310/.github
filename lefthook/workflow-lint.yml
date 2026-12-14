@@ -1,0 +1,5 @@
+pre-commit:
+  jobs:
+    - name: workflow-lint
+      script: workflow-lint.sh
+      runner: sh
