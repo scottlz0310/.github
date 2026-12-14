@@ -28,6 +28,15 @@ if [ "${1:-}" = "--staged" ]; then
   mkdir -p "$lint_root/.git"
   # 利用側の改行変換の設定と、ステージしていない .gitattributes に左右されないようにする。
   # work tree を展開先にすると、git は展開先（なければ index）の .gitattributes を読む。
+  # git commit は GIT_INDEX_FILE を相対 path で渡すことがある。--work-tree を指定すると
+  # その path は解決されず、何も展開しないまま成功するため、絶対 path にする。
+  case "${GIT_INDEX_FILE:-}" in
+    '' | /* | ?:*) ;;
+    *)
+      GIT_INDEX_FILE="$(host_path .)/$GIT_INDEX_FILE"
+      export GIT_INDEX_FILE
+      ;;
+  esac
   git -c core.autocrlf=false -c core.eol=lf --work-tree="$lint_root" checkout-index --all
 fi
 
