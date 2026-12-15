@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `.gitignore` に `.env` / `.env.*`（`.env.example` は除く）を追加し、秘密情報を誤ってコミットしないようにした。
+
 ## [2.2.0] - 2026-12-15
 
 ### Added
