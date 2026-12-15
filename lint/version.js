@@ -27,19 +27,74 @@ function declaredVersions() {
   return declared;
 }
 
+// 引用符で囲んだ部分を含む、空白区切りの語
+const WORD = /(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s"'\\])+/g;
+
+// ヒアドキュメントの本文は命令ではない。最後の終端の行の位置を返す。
+function skipHeredocs(lines, index, instruction) {
+  if (!/^(?:RUN|COPY|ADD)\s/i.test(instruction)) return index;
+  let end = index;
+  for (const word of instruction.match(WORD) ?? []) {
+    const heredoc = word.match(/^\d*<<(-?)([^<]+)$/);
+    if (!heredoc) continue;
+    const [, stripTabs, quoted] = heredoc;
+    const name = quoted.replace(/["'\\]/g, "");
+    do {
+      end += 1;
+      if (end >= lines.length) {
+        throw new Error(`ヒアドキュメント ${name} の終端がありません。`);
+      }
+    } while (
+      (stripTabs ? lines[end].replace(/^\t+/, "") : lines[end]) !== name
+    );
+  }
+  return end;
+}
+
+// Dockerfile を論理命令に分ける。escape 指令、継続行、ヒアドキュメントは BuildKit と同じに扱う。
+function instructions(dockerfile) {
+  const lines = dockerfile.replace(/^\uFEFF/, "").split(/\r?\n/);
+  let escapeChar = "\\";
+  // パーサー指令は、ファイル先頭に続く `# key=value` の行だけ
+  for (const line of lines) {
+    const directive = line.match(/^#\s*(syntax|escape|check)\s*=\s*(.*?)\s*$/i);
+    if (!directive) break;
+    if (directive[1].toLowerCase() === "escape") escapeChar = directive[2];
+  }
+  // エスケープ文字を 2 つ重ねた行末は、継続ではない
+  const continuation =
+    escapeChar === "`" ? /(?<!`)`[ \t]*$/ : /(?<!\\)\\[ \t]*$/;
+
+  const result = [];
+  let instruction = "";
+  const finish = (index) => {
+    const body = instruction.replace(/^ONBUILD\s+/i, "");
+    instruction = "";
+    result.push(body);
+    return skipHeredocs(lines, index, body);
+  };
+  for (let index = 0; index < lines.length; index += 1) {
+    const trimmed = lines[index].trimStart();
+    // コメント行と空行は、継続中の命令にも含まれない
+    if (trimmed === "" || trimmed.startsWith("#")) continue;
+    // 先頭の行だけ字下げを除く。継続行の空白は語の区切りになる。
+    const line = instruction === "" ? trimmed : lines[index];
+    instruction += line.replace(continuation, "");
+    if (!continuation.test(line)) index = finish(index);
+  }
+  if (instruction !== "") finish(lines.length);
+  return result;
+}
+
 // FROM と COPY --from が参照する外部イメージ。ステージ名の参照は含まない。
 function imageReferences(dockerfile) {
-  const lines = dockerfile
-    .split("\n")
-    .filter((line) => !line.trimStart().startsWith("#"))
-    .join("\n")
-    .replace(/\\\r?\n/g, " ")
-    .split("\n");
   const stages = new Set();
   const references = [];
-  for (const line of lines) {
-    const from = line.match(/^\s*FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i);
-    const copy = line.match(/^\s*(?:COPY|ADD)\s.*?--from=(\S+)/i);
+  for (const instruction of instructions(dockerfile)) {
+    const from = instruction.match(
+      /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i,
+    );
+    const copy = instruction.match(/^(?:COPY|ADD)\s.*?--from=(\S+)/i);
     const reference = from?.[1] ?? copy?.[1];
     if (reference && !stages.has(reference.toLowerCase())) {
       references.push(reference);

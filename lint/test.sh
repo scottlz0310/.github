@@ -210,6 +210,25 @@ expect 1 version-lint "mise.toml より粗い版の指定を拒否する"
 dockerfile 'ARG NODE_VERSION=26.1.0' 'FROM node:${NODE_VERSION}-alpine'
 expect 1 version-lint "版を読み取れないタグは拒否する"
 
+dockerfile 'FROM \' '  node:26.0.0-alpine'
+expect 1 version-lint "継続行に分けた FROM の版も比較する"
+
+dockerfile '# escape=`' 'FROM `' '# コメント' '  node:26.0.0-alpine'
+expect 1 version-lint "escape 指令の継続行の版も比較する"
+
+dockerfile 'FROM node:26.1.0-alpine' 'RUN echo \\' 'FROM node:26.0.0-alpine'
+expect 1 version-lint "エスケープ文字を重ねた行末は継続行にしない"
+
+dockerfile 'FROM node:26.1.0-alpine' 'COPY <<EOF /example.Dockerfile' 'FROM node:26.0.0-alpine' 'EOF' \
+  'RUN <<-"A" cat <<B' 'FROM node:26.0.0-alpine' '	A' 'COPY --from=node:26.0.0 /a /a' 'B'
+expect 0 version-lint "ヒアドキュメントの本文は命令として扱わない"
+
+dockerfile 'FROM node:26.1.0-alpine' 'RUN cat <<EOF' 'text' 'EOF' 'FROM node:26.0.0-alpine'
+expect 1 version-lint "ヒアドキュメントより後の命令は比較する"
+
+dockerfile 'FROM node:26.1.0-alpine' 'RUN cat <<EOF' 'FROM node:26.0.0-alpine'
+expect 1 version-lint "終端の無いヒアドキュメントは拒否する"
+
 mise_config 'node = ["25", "26"]'
 dockerfile 'FROM node:26.1.0-alpine'
 expect 0 version-lint "mise.toml がより粗い版や複数の版でも、含まれていれば通る"
