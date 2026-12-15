@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 任意の検査 `version-lint` を追加しました（`lefthook/version-lint.yml`、`actions/version-lint`）。`mise.toml` の版と、Dockerfile が使う公式イメージの版が一致するかを検査します。Renovate が片方だけを先に更新した状態で、マージされることを防ぎます。
+
 ## [2.1.1] - 2026-12-14
 
 ### Fixed

@@ -1,0 +1,8 @@
+name: Version Lint
+description: checkout 済みリポジトリの mise.toml と Dockerfile の版が一致するかを検査する
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: sh "$GITHUB_ACTION_PATH/../../lint/version.sh"

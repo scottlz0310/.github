@@ -1,0 +1,5 @@
+pre-commit:
+  jobs:
+    - name: version-lint
+      script: version-lint.sh
+      runner: sh
