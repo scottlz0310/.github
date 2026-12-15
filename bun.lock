@@ -6,7 +6,7 @@
       "name": "scottlz0310-org-profile",
       "devDependencies": {
         "@biomejs/biome": "^2.6.10",
-        "lefthook": "^2.2.4",
+        "lefthook": "^2.3.2",
       },
     },
   },
