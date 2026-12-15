@@ -229,6 +229,21 @@ expect 1 version-lint "ヒアドキュメントより後の命令は比較する
 dockerfile 'FROM node:26.1.0-alpine' 'RUN cat <<EOF' 'FROM node:26.0.0-alpine'
 expect 1 version-lint "終端の無いヒアドキュメントは拒否する"
 
+dockerfile '  # escape=`' 'FROM `' '  node:26.0.0-alpine'
+expect 1 version-lint "字下げした escape 指令の継続行の版も比較する"
+
+dockerfile 'FROM node:26.1.0-alpine' "COPY <<'E\\OF' /foo" 'text' 'E\OF'
+expect 0 version-lint "単一引用符の中のバックスラッシュは、終端に残す"
+
+dockerfile 'FROM "node:26.0.0-alpine"'
+expect 1 version-lint "引用符で囲んだ FROM のイメージも比較する"
+
+dockerfile 'FROM node:26.1.0-alpine' 'COPY --from="node:26.0.0-alpine" /a /a'
+expect 1 version-lint "引用符で囲んだ COPY --from のイメージも比較する"
+
+dockerfile 'FROM node:26.1.0-alpine' "RUN true # don't <<EOF"
+expect 0 version-lint "引用符が閉じていない行は、ヒアドキュメントと扱わない"
+
 mise_config 'node = ["25", "26"]'
 dockerfile 'FROM node:26.1.0-alpine'
 expect 0 version-lint "mise.toml がより粗い版や複数の版でも、含まれていれば通る"

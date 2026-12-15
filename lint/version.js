@@ -30,15 +30,26 @@ function declaredVersions() {
 // 引用符で囲んだ部分を含む、空白区切りの語
 const WORD = /(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s"'\\])+/g;
 
+// 引用符とエスケープを、BuildKit のシェル解釈と同じに取り除く
+function unquote(word) {
+  return word.replace(
+    /'([^']*)'|"((?:\\.|[^"\\])*)"|\\(.)/g,
+    (_, single, double, escaped) =>
+      single ?? double?.replace(/\\(["$\\])/g, "$1") ?? escaped,
+  );
+}
+
 // ヒアドキュメントの本文は命令ではない。最後の終端の行の位置を返す。
 function skipHeredocs(lines, index, instruction) {
   if (!/^(?:RUN|COPY|ADD)\s/i.test(instruction)) return index;
+  // 引用符が閉じていない行では、BuildKit もヒアドキュメントを取り出さない
+  if (instruction.replace(WORD, "").trim() !== "") return index;
   let end = index;
   for (const word of instruction.match(WORD) ?? []) {
     const heredoc = word.match(/^\d*<<(-?)([^<]+)$/);
     if (!heredoc) continue;
     const [, stripTabs, quoted] = heredoc;
-    const name = quoted.replace(/["'\\]/g, "");
+    const name = unquote(quoted);
     do {
       end += 1;
       if (end >= lines.length) {
@@ -57,7 +68,9 @@ function instructions(dockerfile) {
   let escapeChar = "\\";
   // パーサー指令は、ファイル先頭に続く `# key=value` の行だけ
   for (const line of lines) {
-    const directive = line.match(/^#\s*(syntax|escape|check)\s*=\s*(.*?)\s*$/i);
+    const directive = line
+      .trimStart()
+      .match(/^#\s*(syntax|escape|check)\s*=\s*(.*?)\s*$/i);
     if (!directive) break;
     if (directive[1].toLowerCase() === "escape") escapeChar = directive[2];
   }
@@ -95,7 +108,8 @@ function imageReferences(dockerfile) {
       /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i,
     );
     const copy = instruction.match(/^(?:COPY|ADD)\s.*?--from=(\S+)/i);
-    const reference = from?.[1] ?? copy?.[1];
+    const written = from?.[1] ?? copy?.[1];
+    const reference = written && unquote(written);
     if (reference && !stages.has(reference.toLowerCase())) {
       references.push(reference);
     }
