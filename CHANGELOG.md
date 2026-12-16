@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- MIT の `LICENSE` を追加した。
+
 ### Changed
 
 - `.gitignore` に `.env` / `.env.*`（`.env.example` は除く）を追加し、秘密情報を誤ってコミットしないようにした。
